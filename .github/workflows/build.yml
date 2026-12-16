@@ -1,0 +1,81 @@
+name: Build ROJO-PRE
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ 'descargas/**' ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: macOS
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (Windows)
+        if: runner.os == 'Windows'
+        run: cmake -B build -A x64
+
+      - name: Configurar (macOS, Intel + Apple Silicon)
+        if: runner.os == 'macOS'
+        run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Empaquetar
+        shell: bash
+        run: |
+          mkdir -p out
+          cp -R build/RojoPre_artefacts/Release/VST3/ROJO-PRE.vst3 out/
+          if [ "$RUNNER_OS" == "macOS" ]; then
+            cp -R build/RojoPre_artefacts/Release/AU/ROJO-PRE.component out/
+            # firma local (ad-hoc) para que macOS lo deje cargar
+            codesign --force --deep -s - out/ROJO-PRE.vst3 out/ROJO-PRE.component
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ROJO-PRE-${{ matrix.name }}
+          path: out
+
+  # Sube los zips a la carpeta descargas/ para tener links directos
+  publicar:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
+
+      - name: Armar zips
+        run: |
+          mkdir -p descargas
+          for os in Windows macOS; do
+            rm -f descargas/ROJO-PRE-$os.zip
+            (cd artefactos/ROJO-PRE-$os && zip -qry ../../descargas/ROJO-PRE-$os.zip .)
+          done
+          ls -la descargas
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add descargas
+          git diff --cached --quiet || git commit -m "Descargas actualizadas [skip ci]"
+          git push
