@@ -28,6 +28,7 @@ static constexpr int numPrePresets = (int) (sizeof (prePresets) / sizeof (prePre
 class RojoPreProcessor : public juce::AudioProcessor
 {
 public:
+    float uiScale = 1.0f;   // tamano de la ventana (se guarda con el proyecto)
     RojoPreProcessor();
     ~RojoPreProcessor() override = default;
 

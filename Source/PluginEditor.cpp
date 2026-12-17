@@ -1,6 +1,6 @@
 #include "PluginEditor.h"
 
-RojoPreEditor::RojoPreEditor (RojoPreProcessor& p) : AudioProcessorEditor (&p), proc (p)
+RojoPrePanel::RojoPrePanel (RojoPreProcessor& p) : proc (p)
 {
     auto& s = proc.apvts;
     auto knob = [&] (RojoKnob& k, const char* id) { addAndMakeVisible (k); sAtt.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (s, id, k.slider)); };
@@ -25,9 +25,9 @@ RojoPreEditor::RojoPreEditor (RojoPreProcessor& p) : AudioProcessorEditor (&p), 
     startTimerHz (30);
 }
 
-RojoPreEditor::~RojoPreEditor() { setLookAndFeel (nullptr); }
+RojoPrePanel::~RojoPrePanel() { setLookAndFeel (nullptr); }
 
-void RojoPreEditor::timerCallback()
+void RojoPrePanel::timerCallback()
 {
     vu.setLevel (proc.meterVU.load(), proc.meterPeak.load());
     if (proc.presetChanged.load() != lastPresetStamp)
@@ -37,7 +37,7 @@ void RojoPreEditor::timerCallback()
     }
 }
 
-void RojoPreEditor::paint (juce::Graphics& g)
+void RojoPrePanel::paint (juce::Graphics& g)
 {
     rojoPaint::panel (g, getLocalBounds());
     rojoPaint::header (g, getLocalBounds().removeFromTop (46), "ROJO PRE", "PREAMP CLASE A  /  111");
@@ -49,7 +49,7 @@ void RojoPreEditor::paint (juce::Graphics& g)
     rojoPaint::screw (g, (float) getWidth() - 16, (float) getHeight() - 16);
 }
 
-void RojoPreEditor::resized()
+void RojoPrePanel::resized()
 {
     auto r = getLocalBounds();
     auto top = r.removeFromTop (46).reduced (40, 10);

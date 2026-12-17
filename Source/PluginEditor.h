@@ -1,5 +1,6 @@
 #pragma once
 #include "PluginProcessor.h"
+#include "ScalableEditor.h"
 
 // VU clasico de cara crema. 0 VU = -18 dBFS RMS
 class VUMeter : public juce::Component
@@ -81,11 +82,11 @@ private:
     int peakLed = 0;
 };
 
-class RojoPreEditor : public juce::AudioProcessorEditor, private juce::Timer
+class RojoPrePanel : public juce::Component, private juce::Timer
 {
 public:
-    explicit RojoPreEditor (RojoPreProcessor&);
-    ~RojoPreEditor() override;
+    explicit RojoPrePanel (RojoPreProcessor&);
+    ~RojoPrePanel() override;
     void paint (juce::Graphics&) override;
     void resized() override;
     void timerCallback() override;
@@ -111,5 +112,13 @@ private:
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> bAtt;
     int lastPresetStamp = -1;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RojoPreEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RojoPrePanel)
+};
+
+// editor escalable que envuelve al panel
+class RojoPreEditor : public ScalableEditor<RojoPrePanel, RojoPreProcessor>
+{
+public:
+    using ScalableEditor::ScalableEditor;
+    void timerCallback() { getPanel().timerCallback(); }
 };

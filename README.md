@@ -1,5 +1,8 @@
 # ROJO PRE (111)
 
+
+**Novedad:** ventana escalable. Arrastrá la esquina de abajo a la derecha (60 % a 200 %); el tamaño se guarda con el proyecto.
+
 Preamp clase A al estilo de los módulos de consola británica de los 70: transformador de entrada, amplificador clase A y transformador de salida. Suma armónicos pares e impares, más cuerpo en los graves y saturación a medida que subís la ganancia.
 
 ## Descargar
